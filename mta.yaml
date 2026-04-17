@@ -1,0 +1,51 @@
+_schema-version: 3.3.0
+ID: deploy
+version: 1.0.0
+description: "A simple CAP project."
+parameters:
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm install
+        - npx cds build --production
+
+modules:
+  - name: deploy-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      buildpack: nodejs_buildpack
+      memory: 256M
+      disk-quota: 1024M
+    requires:
+      - name: deploy-db
+      - name: deploy-auth
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+
+  - name: deploy-db-deployer
+    type: hdb
+    path: gen/db
+    parameters:
+      buildpack: nodejs_buildpack
+    requires:
+      - name: deploy-db
+
+resources:
+  - name: deploy-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: deploy-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      config:
+        xsappname: deploy-${org}-${space}
+        tenant-mode: dedicated

@@ -1,0 +1,6 @@
+employee_id,salary,city,department,employment_type
+E001,750000,Hyderabad,Engineering,Permanent
+E002,980000,Bengaluru,Business Analysis,Permanent
+E003,1100000,Hyderabad,UX Consulting,Contract
+E004,1450000,Pune,Project Management,Permanent
+E005,620000,Chennai,Quality Assurance,Permanent
