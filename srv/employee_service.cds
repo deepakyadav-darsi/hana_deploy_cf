@@ -1,299 +1,129 @@
 using { employee as emp } from '../db/schema';
 
 @path : 'service/risk'
-
 service empsrv {
 
     @odata.draft.enabled
-   entity demographics as projection on emp.demographics {
-      *,
-      case 
-      when age > 30 then 1
-      else 2
-       end as critct : Integer,
-       
-       cast(0 as Integer) as critct1
+    entity demographics as projection on emp.demographics {
+        *,
+        // Corrected virtual field for criticality logic
+        case 
+            when age > 30 then 1
+            else 2
+        end as critct : Integer
+    }
 
+    @odata.draft.enabled
+    entity demog2 as projection on emp.demog2;
 
-
-
-
-   }
-
-      @odata.draft.enabled
-     entity demog2 as projection on emp.demog2;
-
-     @odata.draft.enabled
-     entity education as projection on emp.education;
-
-     
-
+    @odata.draft.enabled
+    entity education as projection on emp.education;
 }
 
-annotate empsrv.demographics with  @(UI:
+// --- Annotations ---
 
-{
+annotate empsrv.demographics with @(UI: {
+    LineItem : [
+        { Value : employee_id },
+        { Value : name },
+        { 
+            Value : age,
+            Criticality : critct // Reference fixed name
+        },
+        { 
+            Value : role,
+            Criticality : critct // Changed critct1 to critct to match definition
+        }
+    ],
 
-  HeaderInfo  : {
-      $Type : 'UI.HeaderInfoType',
-      TypeName : '',
-      TypeNamePlural : 'id_details',
-  },
-      
-  Title: {
-        $Type: 'UI.DataField',
-        Value: name
-      },
-
-      
-  Description: {
-        $Type: 'UI.DataField',
-        Value: employee_id
-
-
-  },
-
-LineItem  : [
-    
-  {
-    Value : employee_id
-  },
-  {
-    Value : name
-  },
-  {
-     Value : age,
-     Criticality : critct
-  },
-    {
-     Value : role,
-    Criticality : critct1
-
-  }
-
-
-],
-
-FieldGroup #GRP1 : {
-
-    $Type : 'UI.FieldGroupType',
-    Data : [
-        {
-    Value : employee_id
-  },
-  {
-    Value : name
-  },
-  {
-     Value : age,
-     Criticality : critct
-  },
-    {
-     Value : role
-  }
+    FieldGroup #GRP1 : {
+        $Type : 'UI.FieldGroupType',
+       Data : [
+        { 
+            Value : employee_id, 
+            Label : 'Employee ID' 
+        },
+        { 
+            Value : name, 
+            Label : 'Full Name' 
+        },
+        { 
+            Value : age, 
+            Label : 'Age', 
+            Criticality : critct 
+        },
+        { 
+            Value : role, 
+            Label : 'Job Role' 
+        }
     ]
-    
-},
-
-FieldGroup #GRP2 : {
-
-    $Type : 'UI.FieldGroupType',
-    Data : [
-        {
-    Value : employee_id
-  },
-  {
-    Value : name
-  },
-  {
-     Value : age,
-     Criticality : critct
-  },
-    {
-     Value : role
-  }
-    ]
-    
-},
-
-FieldGroup #GRP3 : {
-
-    $Type : 'UI.FieldGroupType',
-    Data : [
-        {
-    Value : employee_id,
-    
-
-  },
-  {
-    Value : name
-  },
-  {
-     Value : age,
-     Criticality : critct
-  },
-    {
-     Value : role
-  }
-    ]
-    
-},
-Facets : [
-
-  {
-        $Type  : 'UI.ReferenceFacet',
-              Label  : 'Facet_1',
-                    Target : '@UI.FieldGroup#GRP1'
-                        },
-
-                        
-  {
-      $Type  : 'UI.ReferenceFacet',
-      Label  : 'Facet_2',
-      Target : '@UI.FieldGroup#GRP2'
     },
-    
-  {
-      $Type  : 'UI.ReferenceFacet',
-      Label  : 'Facet_3',
-      Target : '@UI.FieldGroup#GRP3'
-    },
-    
-      {
-        $Type : 'UI.ReferenceFacet',
-        Label : 'Association_demog2',
-        Target : 'empDetails/@UI.FieldGroup#fld_grp1'
-      },
 
-         
-      {
-        $Type : 'UI.ReferenceFacet',
-        Label : 'Association_edu',
-        Target : 'empeducation/@UI.FieldGroup#edu1'
-      }
-
-
-]
-
+    Facets : [
+        {
+            $Type  : 'UI.ReferenceFacet',
+            Label  : 'General Information',
+            Target : '@UI.FieldGroup#GRP1'
+        },
+        // {
+        //     $Type : 'UI.ReferenceFacet',
+        //     Label : 'Secondary Details',
+        //     // Note: Ensure 'empDetails' association exists in your schema.cds
+        //     Target : 'empDetails/@UI.FieldGroup#fld_grp1' 
+        // },
+        // {
+        //     $Type : 'UI.ReferenceFacet',
+        //     Label : 'Education Information',
+        //     // Note: Ensure 'empeducation' association exists in your schema.cds
+        //     Target : 'empeducation/@UI.FieldGroup#edu1'
+        // }
+    ]
 });
 
-annotate empsrv.demog2 with @(UI:
-{
-
-    LineItem   : [
-          {
-    Value : employee_id
-  },
-  {
-    Value : salary
-  },
-  {
-     Value : city,
-  },
-    {
-     Value : department
-  },
-   {
-     Value : employment_type
-  }
-        
+annotate empsrv.demog2 with @(UI: {
+    LineItem : [
+        { Value : employee_id },
+        { Value : salary },
+        { Value : city },
+        { Value : department },
+        { Value : employment_type }
     ],
-
     FieldGroup #fld_grp1 : {
-
-    $Type : 'UI.FieldGroupType',
-    Data : [
-        {
-    Value : employee_id
-  },
-  {
-    Value : salary
-  },
-  {
-     Value : city,
-  },
-    {
-     Value : department
-  },
-   {
-     Value : employment_type
-  }
-    ]
+        $Type : 'UI.FieldGroupType',
+        Data : [
+            { Value : employee_id },
+            { Value : salary },
+            { Value : city },
+            { Value : department },
+            { Value : employment_type }
+        ]
     },
-    Facets : [
-
-  {
+    Facets : [{
         $Type  : 'UI.ReferenceFacet',
-              Label  : 'Facet_1_ent2',
-                    Target : '@UI.FieldGroup#fld_grp1'
-                        },
+        Label  : 'Employment Details',
+        Target : '@UI.FieldGroup#fld_grp1'
+    }]
+});
 
-                        
-    
-
-]
-
-    
-},
-
-
-
-);
-
-annotate empsrv.education with @(
- UI: 
-  {
-     
-  LineItem   : [
-          {
-    Value : employee_id
-  },
-  {
-    Value : tenth_school_name
-  },
-  {
-     Value : high_school_name,
-  },
-    {
-     Value : university_name
-  }
-        
+annotate empsrv.education with @(UI: {
+    LineItem : [
+        { Value : employee_id },
+        { Value : tenth_school_name },
+        { Value : high_school_name },
+        { Value : university_name }
     ],
-
     FieldGroup #edu1 : {
-
-    $Type : 'UI.FieldGroupType',
-    Data : [
-        {
-    Value : employee_id
-  },
-  {
-    Value : tenth_school_name
-  },
-  {
-     Value : high_school_name,
-  },
-    {
-     Value : university_name
-  }
-    ]
+        $Type : 'UI.FieldGroupType',
+        Data : [
+            { Value : employee_id },
+            { Value : tenth_school_name },
+            { Value : high_school_name },
+            { Value : university_name }
+        ]
     },
-    Facets : [
-
-  {
+    Facets : [{
         $Type  : 'UI.ReferenceFacet',
-              Label  : 'Facet_education',
-                    Target : '@UI.FieldGroup#edu1'
-                        },
-
-                        
-    
-
-]
-
-  }
-
-  
-
-
-) ;
+        Label  : 'Education History',
+        Target : '@UI.FieldGroup#edu1'
+    }]
+});

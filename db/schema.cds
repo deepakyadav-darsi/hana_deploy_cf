@@ -4,15 +4,12 @@ using { managed } from '@sap/cds/common';
 
 entity demographics : managed {
   key  employee_id : String(100);
-    name : String(100);
-    role : String(100);
-    age : Integer ;
+    name : String(100) @mandatory;
+    role : String(100) ;
+    age : Integer @mandatory ;
     
    critct1 : Integer;
 
-
-
-  
    empDetails : Association to demog2
     on empDetails.employee_id = employee_id;
 
